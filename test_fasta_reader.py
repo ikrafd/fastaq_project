@@ -1,5 +1,5 @@
 import pytest
-from fasta_reader import gc_content, read_fasta, summarize
+from fasta_reader import gc_content, read_fasta, summarize, read_fastq, detect_format
 
 def test_all_gc():
     assert gc_content("ggcc") == 1
@@ -48,3 +48,35 @@ def test_summarize_even_count():
     s = summarize([2, 4], [0.0, 1.0])
     assert s["median_len"] == 3
     assert s["mean_gc"] == pytest.approx(0.5)
+
+
+def test_read_fastq_names_and_lengths():
+    records = list(read_fastq("example.fastq"))
+    assert [name for name, seq in records] == [
+        "EAS54_6_R1_2_1_413_324",
+        "EAS54_6_R1_2_1_540_792",
+        "EAS54_6_R1_2_1_443_348",
+    ]
+    assert [len(seq) for name, seq in records] == [25, 25, 25]
+
+
+def test_read_fastq_quality_starts_with_at(tmp_path):
+    path = tmp_path / "quality_at.fastq"
+    path.write_text("@r1\nACGT\n+\n@@@@\n")
+    assert list(read_fastq(path)) == [("r1", "ACGT")]
+
+
+def test_read_fastq_trailing_blank_line(tmp_path):
+    path = tmp_path / "trailing.fastq"
+    path.write_text("@r1\nACGT\n+\nIIII\n\n")
+    assert list(read_fastq(path)) == [("r1", "ACGT")]
+
+def test_detect_format():
+    assert detect_format("example.fasta") == "fasta"
+    assert detect_format("example.fastq") == "fastq"
+
+def test_detect_format_unknown(tmp_path):
+    path = tmp_path / "bad.txt"
+    path.write_text("hello\n")
+    with pytest.raises(ValueError):
+        detect_format(path)
