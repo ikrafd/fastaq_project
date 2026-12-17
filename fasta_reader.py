@@ -1,3 +1,5 @@
+import statistics
+
 def gc_content(seq):
     seq = seq.upper()
     count_g = seq.count("G")
@@ -17,6 +19,8 @@ def read_fasta(path):
     with open(path) as f:
         for line in f:
             line = line.strip()
+            if not line:
+                continue
             if line.startswith(">"):
                 if name is not None:
                     yield name, "".join(parts)  
@@ -27,7 +31,29 @@ def read_fasta(path):
     if name is not None:
         yield name, "".join(parts) 
 
+def summarize(lengths, gcs):
+    return {
+        "records": len(lengths),
+        "mean_gc": statistics.mean(gcs),
+        "min_len": min(lengths),
+        "max_len": max(lengths),
+        "median_len": statistics.median(lengths),
+    }
+
 if __name__ == "__main__":
+    lengths = []
+    gcs = []
     for name, seq in read_fasta("rosalinda.fasta"):
         gc = gc_content(seq)
+        lengths.append(len(seq))
+        gcs.append(gc)
         print(name, f"{gc:.3f}")
+
+    s = summarize(lengths, gcs)
+    print()
+    print("Records", s["records"])
+    print("Mean GC", f"{s['mean_gc']:.3f}")
+    print("Length min", s["min_len"], "max", s["max_len"],
+            "median", s["median_len"])
+        
+    
