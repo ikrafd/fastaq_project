@@ -3,6 +3,7 @@ __pycache__/
 .pytest_cache/
 .venv/
 *.png
+data/random_reads.fasta
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
