@@ -26,7 +26,7 @@ The path of the file is the only argument. Each record produces one line with it
 Example output for `data/rosalinda.fasta`
 
 ```
-Taxon1 80 0.538
+Taxon1 80 0.537
 Taxon2 84 0.536
 Taxon3 87 0.609
 
@@ -46,6 +46,13 @@ The `data` folder holds a few small files for trying the program out.
 - `rosalinda.fasta` has three multi-line records adapted from the sample dataset of the Rosalind problem Computing GC Content. The names were changed to Taxon1, Taxon2 and Taxon3.
 - `solexa_example.fastq` is an additional FASTQ example with the older Solexa style of quality values.
 
+A larger file with 1000 random reads of 50 to 150 bases can be generated for trying the histograms. It is saved as `data/random_reads.fasta` and is not kept in the repository.
+
+```
+py make_random_reads.py
+py fasta_reader.py data/random_reads.fasta
+```
+
 ## Decisions
 
 - G and C are counted among all letters except N, because N marks a base that could not be determined and says nothing about composition.
@@ -62,7 +69,7 @@ The `data` folder holds a few small files for trying the program out.
 py -m pytest
 ```
 
-The tests cover the GC calculation, including lowercase letters, the letter N and empty input. They also check the reading of both formats, the detection of the file type, the summary and the creation of the image files.
+The tests cover the GC calculation, including lowercase letters, the letter N and empty input. They also check the reading of both formats, the GC values of the example files against values counted by hand, the detection of the file type, the summary and the creation of the image files.
 
 ## Limitations
 
