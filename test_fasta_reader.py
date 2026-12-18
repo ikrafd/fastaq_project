@@ -1,6 +1,10 @@
 import pytest
 from fasta_reader import gc_content, read_fasta, summarize, read_fastq, detect_format, plot_histograms
 
+from pathlib import Path
+
+DATA = Path(__file__).parent / "data"
+
 def test_all_gc():
     assert gc_content("ggcc") == 1
 
@@ -23,16 +27,16 @@ def test_full_n():
     assert gc_content("nnnn") == 0
 
 def test_read_fasta_names():
-    records = list(read_fasta("rosalinda.fasta"))
+    records = list(read_fasta(DATA / "rosalinda.fasta"))
     names = [name for name, seq in records]
     assert names == ["Taxon1", "Taxon2", "Taxon3"]
 
 def test_read_fasta_count():
-    records = list(read_fasta("rosalinda.fasta"))
+    records = list(read_fasta(DATA / "rosalinda.fasta"))
     assert len(records) == 3
 
 def test_read_fasta_lens():
-    records = list(read_fasta("rosalinda.fasta"))
+    records = list(read_fasta(DATA / "rosalinda.fasta"))
     lens = [len(seq) for name, seq in records]
     assert lens == [80, 84, 87]
 
@@ -51,7 +55,7 @@ def test_summarize_even_count():
 
 
 def test_read_fastq_names_and_lengths():
-    records = list(read_fastq("example.fastq"))
+    records = list(read_fastq(DATA /"example.fastq"))
     assert [name for name, seq in records] == [
         "EAS54_6_R1_2_1_413_324",
         "EAS54_6_R1_2_1_540_792",
@@ -72,8 +76,8 @@ def test_read_fastq_trailing_blank_line(tmp_path):
     assert list(read_fastq(path)) == [("r1", "ACGT")]
 
 def test_detect_format():
-    assert detect_format("example.fasta") == "fasta"
-    assert detect_format("example.fastq") == "fastq"
+    assert detect_format(DATA / "example.fasta") == "fasta"
+    assert detect_format(DATA / "example.fastq") == "fastq"
 
 def test_detect_format_unknown(tmp_path):
     path = tmp_path / "bad.txt"
