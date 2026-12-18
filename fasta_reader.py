@@ -110,7 +110,7 @@ def main():
             gc = gc_content(seq)
             lengths.append(len(seq))
             gcs.append(gc)
-            print(name, f"{gc:.3f}")
+            print(name, len(seq), f"{gc:.3f}")
     except FileNotFoundError:
         print("File not found", path)
         sys.exit(1)
