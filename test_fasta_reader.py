@@ -1,5 +1,5 @@
 import pytest
-from fasta_reader import gc_content, read_fasta, summarize, read_fastq, detect_format
+from fasta_reader import gc_content, read_fasta, summarize, read_fastq, detect_format, plot_histograms
 
 def test_all_gc():
     assert gc_content("ggcc") == 1
@@ -80,3 +80,9 @@ def test_detect_format_unknown(tmp_path):
     path.write_text("hello\n")
     with pytest.raises(ValueError):
         detect_format(path)
+
+def test_plot_histograms_creates_files(tmp_path):
+    prefix = str(tmp_path / "out")
+    plot_histograms([2, 4, 6], [0.0, 0.5, 1.0], prefix)
+    assert (tmp_path / "out_gc.png").exists()
+    assert (tmp_path / "out_lengths.png").exists()

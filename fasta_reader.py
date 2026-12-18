@@ -1,5 +1,10 @@
 import statistics
 import sys
+import matplotlib
+
+matplotlib.use("Agg") 
+import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
 
 def gc_content(seq):
     seq = seq.upper()
@@ -69,6 +74,29 @@ def read_records(path):
         return read_fasta(path)
     return read_fastq(path)
 
+def plot_histogram(values, xlabel, title, path, color):
+    mean = statistics.mean(values)
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    ax.hist(values, bins=20, color=color, edgecolor="white")
+    ax.axvline(mean, color="black", linestyle="--", linewidth=1,
+               label=f"Mean {mean:.2f}")
+    ax.set_title(title)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel("Number of sequences")
+    ax.yaxis.set_major_locator(MaxNLocator(integer=True))
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.18))
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_histograms(lengths, gcs, prefix="output"):
+    plot_histogram(gcs, "GC content", "GC content per sequence",
+                   f"{prefix}_gc.png", "#2a7ab0")
+    plot_histogram(lengths, "Sequence length", "Sequence length distribution",
+                   f"{prefix}_lengths.png", "#c46a2d")
+
 def main():
     if len(sys.argv) != 2:
         print("Usage py fasta_reader.py file")
@@ -100,6 +128,8 @@ def main():
     print("Mean GC", f"{s['mean_gc']:.3f}")
     print("Length min", s["min_len"], "max", s["max_len"],
           "median", s["median_len"])
+    plot_histograms(lengths, gcs)
+    print("Saved output_gc.png and output_lengths.png")
 
 
 if __name__ == "__main__":
